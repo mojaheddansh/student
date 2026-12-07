@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Type and property validators
+    function isValidLesson(data) {
+      return data.keys().hasAll(['id', 'name', 'day', 'startTime', 'endTime', 'userId', 'updatedAt'])
+        && data.keys().size() <= 10
+        && data.id is string && data.id.size() <= 64
+        && data.name is string && data.name.size() <= 100
+        && data.day is int && data.day >= 1 && data.day <= 7
+        && data.startTime is string && data.startTime.size() == 5
+        && data.endTime is string && data.endTime.size() == 5
+        && data.userId is string && data.userId == request.auth.uid;
+    }
+
+    function isValidHomework(data) {
+      return data.keys().hasAll(['id', 'title', 'lessonName', 'dueDate', 'completed', 'userId', 'updatedAt'])
+        && data.keys().size() <= 8
+        && data.id is string && data.id.size() <= 64
+        && data.title is string && data.title.size() <= 200
+        && data.lessonName is string && data.lessonName.size() <= 100
+        && data.dueDate is string && data.dueDate.size() <= 30
+        && data.completed is bool
+        && data.userId is string && data.userId == request.auth.uid;
+    }
+
+    function isValidExam(data) {
+      return data.keys().hasAll(['id', 'lessonName', 'examDate', 'userId', 'updatedAt'])
+        && data.keys().size() <= 7
+        && data.id is string && data.id.size() <= 64
+        && data.lessonName is string && data.lessonName.size() <= 100
+        && data.examDate is string && data.examDate.size() <= 30
+        && data.userId is string && data.userId == request.auth.uid;
+    }
+
+    function isValidReminder(data) {
+      return data.keys().hasAll(['id', 'title', 'remindDate', 'recurrence', 'completed', 'userId', 'updatedAt'])
+        && data.keys().size() <= 7
+        && data.id is string && data.id.size() <= 64
+        && data.title is string && data.title.size() <= 200
+        && data.remindDate is string && data.remindDate.size() <= 30
+        && data.recurrence is string && (data.recurrence == 'once' || data.recurrence == 'daily' || data.recurrence == 'weekly')
+        && data.completed is bool
+        && data.userId is string && data.userId == request.auth.uid;
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll(['name', 'school', 'grade', 'avatar', 'email'])
+        && data.keys().size() == 5
+        && data.name is string && data.name.size() <= 100
+        && data.school is string && data.school.size() <= 150
+        && data.grade is string && data.grade.size() <= 20
+        && data.avatar is string && data.avatar.size() <= 1000
+        && data.email is string && data.email.size() <= 150;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['enable24h', 'enable1h', 'enableExactTime'])
+        && data.keys().size() == 3
+        && data.enable24h is bool
+        && data.enable1h is bool
+        && data.enableExactTime is bool;
+    }
+
+    // User Data Isolation
+    match /users/{userId} {
+      allow get, write: if isOwner(userId);
+
+      match /lessons/{lessonId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(lessonId) && isValidLesson(request.resource.data);
+        allow update: if isOwner(userId) && isValidId(lessonId) && isValidLesson(request.resource.data)
+          && request.resource.data.userId == resource.data.userId;
+        allow delete: if isOwner(userId) && isValidId(lessonId);
+      }
+
+      match /homeworks/{homeworkId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(homeworkId) && isValidHomework(request.resource.data);
+        allow update: if isOwner(userId) && isValidId(homeworkId) && isValidHomework(request.resource.data)
+          && request.resource.data.userId == resource.data.userId;
+        allow delete: if isOwner(userId) && isValidId(homeworkId);
+      }
+
+      match /exams/{examId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(examId) && isValidExam(request.resource.data);
+        allow update: if isOwner(userId) && isValidId(examId) && isValidExam(request.resource.data)
+          && request.resource.data.userId == resource.data.userId;
+        allow delete: if isOwner(userId) && isValidId(examId);
+      }
+
+      match /reminders/{reminderId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(reminderId) && isValidReminder(request.resource.data);
+        allow update: if isOwner(userId) && isValidId(reminderId) && isValidReminder(request.resource.data)
+          && request.resource.data.userId == resource.data.userId;
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+
+      match /profile/data {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidProfile(request.resource.data);
+      }
+
+      match /settings/notifications {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidSettings(request.resource.data);
+      }
+    }
+  }
+}

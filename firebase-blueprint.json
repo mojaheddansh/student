@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Haftalık ders programı kaydı",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "teacher": { "type": "string" },
+        "classroom": { "type": "string" },
+        "day": { "type": "integer" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "color": { "type": "string" },
+        "userId": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "name", "day", "startTime", "endTime", "userId", "updatedAt"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Ödev teslim ve detay kaydı",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "lessonName": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "description": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "userId": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "title", "dueDate", "completed", "userId", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Sınav takvimi girdisi",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "lessonName": { "type": "string" },
+        "examDate": { "type": "string" },
+        "location": { "type": "string" },
+        "topics": { "type": "string" },
+        "userId": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "lessonName", "examDate", "userId", "updatedAt"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Kişisel hatırlatıcı kaydı",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "remindDate": { "type": "string" },
+        "recurrence": { "type": "string", "enum": ["once", "daily", "weekly"] },
+        "completed": { "type": "boolean" },
+        "userId": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "title", "remindDate", "recurrence", "completed", "userId", "updatedAt"]
+    },
+    "Profile": {
+      "title": "Profile",
+      "description": "Öğrenci profil bilgileri",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "school": { "type": "string" },
+        "grade": { "type": "string" },
+        "avatar": { "type": "string" },
+        "email": { "type": "string" }
+      },
+      "required": ["name", "school", "grade", "avatar", "email"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Bildirim tercihleri",
+      "type": "object",
+      "properties": {
+        "enable24h": { "type": "boolean" },
+        "enable1h": { "type": "boolean" },
+        "enableExactTime": { "type": "boolean" }
+      },
+      "required": ["enable24h", "enable1h", "enableExactTime"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": "Lesson",
+      "description": "Kullanıcının ders programları"
+    },
+    "/users/{userId}/homeworks/{homeworkId}": {
+      "schema": "Homework",
+      "description": "Kullanıcının ödev takipleri"
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": "Exam",
+      "description": "Kullanıcının sınav programları"
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": "Reminder",
+      "description": "Kullanıcının kişisel hatırlatıcıları"
+    },
+    "/users/{userId}/profile/data": {
+      "schema": "Profile",
+      "description": "Kullanıcının kişisel profil detayları"
+    },
+    "/users/{userId}/settings/notifications": {
+      "schema": "Settings",
+      "description": "Kullanıcının bildirim tercihleri"
+    }
+  }
+}

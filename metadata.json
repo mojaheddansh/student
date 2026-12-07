@@ -1,0 +1,6 @@
+{
+  "name": "Öğrenci Asistanı",
+  "description": "Haftalık ders programı, sınav takvimi, ödevler ve hatırlatıcıları yöneten, offline-first ve cloud-sync destekli akıllı öğrenci asistanı.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
