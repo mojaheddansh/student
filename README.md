@@ -17,7 +17,7 @@ React, TypeScript, Express, Firebase, Gemini and Capacitor.
 
 ## Run locally
 
-You need Node.js, a Firebase project and a Gemini API key. Use `.env.example` as a guide for the environment variables. Keep your API key out of Git.
+You need Node.js, a Firebase project and a Gemini API key. Copy `.env.example` to `.env.local`, then add the Firebase Web API key for your project as `VITE_FIREBASE_API_KEY`. The local file is ignored by Git. Configure the Gemini key separately for the server.
 
 ```bash
 git clone https://github.com/mojaheddansh/student.git
@@ -25,5 +25,7 @@ cd student
 npm install
 npm run dev
 ```
+
+Firebase project metadata is in `src/firebase-applet-config.json`. The Web API key is supplied at build time. Set `VITE_FIREBASE_API_KEY` in your deployment environment before building the web or mobile app. Firebase Web API keys identify a project and are visible in a running client; protect data with Firebase Security Rules, App Check and suitable key restrictions.
 
 Run `npm run build` to build the web app. For mobile development, use the `cap:add-android` or `cap:add-ios` script once, then `cap:sync` after each web build. Android builds require Android Studio; iOS builds require macOS and Xcode.

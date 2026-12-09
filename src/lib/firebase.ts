@@ -6,7 +6,12 @@
 import { initializeApp, getApp, getApps } from 'firebase/app';
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, User } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+import firebaseProjectConfig from '../firebase-applet-config.json';
+
+const firebaseConfig = {
+  ...firebaseProjectConfig,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim() || '',
+};
 
 let app;
 let db: any = null;
@@ -15,10 +20,8 @@ let isFirebaseConfigured = false;
 
 // Check if credentials are real
 if (
-  firebaseConfig &&
   firebaseConfig.apiKey &&
-  firebaseConfig.apiKey !== 'placeholder-api-key' &&
-  !firebaseConfig.apiKey.includes('placeholder')
+  firebaseConfig.apiKey !== 'your-firebase-web-api-key'
 ) {
   try {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
